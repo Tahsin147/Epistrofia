@@ -1,0 +1,56 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #10111b;
+  color: white;
+  font-family: Arial, sans-serif;
+  padding: 25px;
+}
+
+header {
+  padding: 20px 0;
+  color: #a78bfa;
+}
+
+.hero {
+  padding: 55px 20px;
+  background: #1b1d2b;
+  border-radius: 18px;
+  margin: 25px 0;
+  text-align: center;
+}
+
+.hero h1 {
+  font-size: 32px;
+  margin-bottom: 15px;
+}
+
+.courses {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.course {
+  background: #202235;
+  padding: 25px;
+  border-radius: 15px;
+}
+
+.course p {
+  margin: 15px 0;
+  color: #c4c5d4;
+}
+
+button {
+  background: #8b5cf6;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+}
