@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Epistrofia · HSC AI</title>
+<style>
+:root{--bg:#f4f5fb;--card:#fff;--text:#1a1d29;--muted:#667085;--a:#5b4bff;--a2:#14b8a6;--on:#fff;--line:#e4e7f1;--chip:#eef0ff;--ok:#16a34a;--bad:#dc2626;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f111a;--card:#1a1d2b;--text:#eceef6;--muted:#9aa1b8;--a:#8b80ff;--a2:#2dd4bf;--on:#0f111a;--line:#2a2f45;--chip:#25293f}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f111a;--card:#1a1d2b;--text:#eceef6;--muted:#9aa1b8;--a:#8b80ff;--a2:#2dd4bf;--on:#0f111a;--line:#2a2f45;--chip:#25293f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif}
+main{max-width:700px;margin:0 auto;padding:12px 14px 90px}
+.hero{background:linear-gradient(135deg,var(--a),var(--a2));color:#fff;border-radius:18px;padding:16px;margin-bottom:12px}
+.hero h1{font-size:1.3rem;margin:0}.hero p{margin:2px 0 0;opacity:.9;font-size:.88rem}
+h2{font-size:1rem;margin:0 0 8px}
+.note{color:var(--muted);font-size:.82rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:.78rem;color:var(--muted);margin:8px 0 4px}
+select,input,textarea{width:100%;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
+textarea{min-height:70px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.stat b{display:block;font-size:1.25rem;color:var(--a)}.stat span{font-size:.7rem;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{border:1px solid var(--line);background:var(--chip);color:var(--text);padding:7px 12px;border-radius:999px;font:inherit;font-size:.86rem;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--a);color:var(--on);border-color:var(--a)}
+button.go{width:100%;margin-top:10px;padding:12px;border:0;border-radius:12px;background:linear-gradient(135deg,var(--a),var(--a2));color:#fff;font:inherit;font-weight:700;cursor:pointer}
+button.go:disabled{opacity:.6}
+button.alt{background:var(--chip);color:var(--text);border:1px solid var(--line)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+.tabbar button{flex:1;border:0;background:none;color:var(--muted);font:inherit;font-size:.72rem;padding:4px;cursor:pointer}
+.tabbar button span{display:block;font-size:1.25rem}
+.tabbar button[aria-pressed="true"]{color:var(--a);font-weight:700}
+.clock{font-size:2.4rem;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--a2);width:0}
+.txt{white-space:pre-wrap;word-wrap:break-word}
+.msg{padding:10px 0;border-top:1px solid var(--line)}.msg:first-child{border-top:0}
+.who{font-size:.72rem;color:var(--muted);text-transform:uppercase}
+.q{padding:10px 0;border-top:1px solid var(--line)}
+.opt{display:block;margin:5px 0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.opt.sel{border-color:var(--a);background:var(--chip)}.opt.ok{border-color:var(--ok);background:rgba(22,163,74,.15)}.opt.no{border-color:var(--bad);background:rgba(220,38,38,.15)}
+.sticky{position:sticky;top:env(safe-area-inset-top,0px);background:var(--card);z-index:4;padding:8px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;font-weight:700}
+.book{padding:8px 0;border-top:1px solid var(--line)}.book b{display:block}.book span{color:var(--muted);font-size:.85rem}
+.compose{display:flex;gap:8px;align-items:flex-end}.compose textarea{min-height:44px;flex:1}
+.plus{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--chip);color:var(--text);font-size:1.7rem;line-height:1;cursor:pointer}
+.menu{display:flex;gap:8px;margin:8px 0}.menu button{flex:1}
+.reward{text-align:center;padding:12px;margin-bottom:10px;border-radius:14px;background:linear-gradient(135deg,rgba(91,75,255,.16),rgba(20,184,166,.16));font-weight:700}.reward b{display:block;font-size:3.2rem;animation:pop .7s}@keyframes pop{0%{transform:scale(.2) rotate(-20deg)}70%{transform:scale(1.3)}100%{transform:scale(1)}}
+.tabbar{height:calc(62px + env(safe-area-inset-bottom,0px));align-items:center}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+.reward{position:relative;overflow:hidden}
+.stage{perspective:700px;display:flex;justify-content:center;padding:10px 0 4px}
+.medal{position:relative;width:132px;height:132px;border-radius:50%;transform-style:preserve-3d;display:flex;align-items:center;justify-content:center;font-size:3.5rem;background:radial-gradient(circle at 30% 22%,var(--m1),var(--m2) 55%,var(--m3));box-shadow:inset 0 -10px 16px rgba(0,0,0,.35),inset 0 8px 12px rgba(255,255,255,.6),0 16px 28px rgba(0,0,0,.35),0 0 0 6px var(--m3),0 0 0 10px var(--m1);animation:drop .9s cubic-bezier(.2,1.4,.4,1),spin3d 3.4s ease-in-out .9s infinite}
+.medal::before{content:'';position:absolute;inset:13px;border-radius:50%;border:3px dashed rgba(255,255,255,.6)}
+.medal::after{content:'';position:absolute;top:9px;left:20px;width:50px;height:22px;border-radius:50%;background:linear-gradient(rgba(255,255,255,.75),transparent);transform:rotate(-30deg)}
+.medal span{filter:drop-shadow(0 4px 3px rgba(0,0,0,.45));transform:translateZ(24px)}
+@keyframes drop{0%{transform:translateY(-140px) scale(.2) rotateY(540deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes spin3d{0%,100%{transform:rotateY(-28deg) rotateX(8deg)}50%{transform:rotateY(28deg) rotateX(-5deg)}}
+.plate{display:inline-block;margin-top:14px;padding:6px 18px;border-radius:999px;color:#2a1a00;background:linear-gradient(var(--m1),var(--m2));box-shadow:0 4px 0 var(--m3),0 8px 14px rgba(0,0,0,.25)}
+.cf{position:absolute;top:-12px;width:8px;height:12px;border-radius:2px;animation:fall 1.9s ease-in forwards}
+@keyframes fall{to{transform:translate(var(--dx),260px) rotate(540deg);opacity:0}}
+#thread{padding-bottom:190px}
+.composer{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom,0px));z-index:4;background:var(--bg);border-top:1px solid var(--line);padding:8px 12px}
+.composer>div{max-width:700px;margin:0 auto}
+.composer textarea{min-height:44px;max-height:140px;border-radius:22px;padding:10px 14px}
+.sendb{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--a),var(--a2));color:#fff;font-size:1.3rem;cursor:pointer}
+.sendb:disabled{opacity:.5}
+.ub{margin:12px 0 12px auto;width:fit-content;max-width:88%;background:var(--chip);border:1px solid var(--line);border-radius:18px 18px 4px 18px;padding:8px 12px}
+.ab{display:flex;gap:10px;margin:14px 0}.ab .txt{flex:1;min-width:0}
+.av{flex:none;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--a2));color:#fff;display:flex;align-items:center;justify-content:center;font-size:.9rem}
+.thumbs img{width:72px;height:72px;object-fit:cover;border-radius:10px;margin:0 6px 6px 0}
+.hello{text-align:center;padding:16px 4px}.hello h2{font-size:1.3rem;margin:4px 0}
+.sug{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.sug button{font:inherit;font-size:.88rem;text-align:left;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer}
+.acts button{border:0;background:none;color:var(--muted);font:inherit;font-size:.78rem;cursor:pointer;padding:4px 8px 0 0}
+:root{--bg:#EAF2F8;--card:#F7FAFC;--text:#17344B;--muted:#4f6b80;--a:#5B8F91;--a2:#17344B;--on:#fff;--line:#c8d9e6;--chip:#dce9f2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e2030;--card:#17344B;--text:#EAF2F8;--muted:#a8c0d1;--a:#5B8F91;--a2:#2c5a78;--on:#fff;--line:#2b4d66;--chip:#1f4259}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0e2030;--card:#17344B;--text:#EAF2F8;--muted:#a8c0d1;--a:#5B8F91;--a2:#2c5a78;--on:#fff;--line:#2b4d66;--chip:#1f4259}
+a{color:#2f6b6d}@media (prefers-color-scheme:dark){a{color:#8fc4c6}}
+.stat b{color:var(--text)}.sug button,.chip{color:var(--text)}.chip[aria-pressed="true"]{color:#fff}
+.tabbar{top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line);height:calc(62px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 6px 0}
+main{padding-top:74px}
+.composer{bottom:0;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+.sticky{top:calc(62px + env(safe-area-inset-top,0px))}
+#thread{padding-bottom:120px}
+@keyframes breathe{0%{transform:scale(.55)}28.5%{transform:scale(1)}57%{transform:scale(1)}100%{transform:scale(.55)}}
+@keyframes draw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-22px)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+a.chip{text-decoration:none;display:inline-block}
+.att{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.att span{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:.8rem;cursor:pointer}
+#board{margin-top:8px;background:rgba(255,255,255,.2);color:#fff;border-color:rgba(255,255,255,.45)}#board option{color:#1a1d29}
+a{color:var(--a)}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<div class="hero"><h1>🎓 HSC AI Tutor</h1><p>Study smart · Mock exams · Admission test</p><select id="board" aria-label="Education board"></select></div>
+
+<section id="home">
+  <div class="card"><div class="stats">
+    <div class="stat"><b id="sStreak">0</b><span>day streak</span></div>
+    <div class="stat"><b id="sMin">0</b><span>min today</span></div>
+    <div class="stat"><b id="sEx">0</b><span>exams</span></div>
+    <div class="stat"><b id="sAvg">–</b><span>avg %</span></div></div></div>
+  <div class="card"><h2>⏱ Focus timer (25 + 5)</h2>
+    <div class="clock" id="clk">25:00</div>
+    <div class="bar"><i id="pb"></i></div>
+    <div class="row"><button class="go" id="pstart">Start</button><button class="go alt" id="preset">Reset</button></div>
+    <p class="note" id="pnote">Short focused blocks with breaks help memory and attention.</p></div>
+  <div class="card"><h2>🔁 Due for review</h2><div id="due" class="note">Study a topic and it will appear here after 1, 3, 7 and 14 days (spaced repetition).</div></div>
+  <div class="card"><h2>🧠 Study method that works</h2>
+    <p class="txt note">1. Test yourself before re-reading (active recall).
+2. Review at growing gaps (spaced repetition).
+3. Mix chapters in practice (interleaving).
+4. Do timed mocks, then fix every mistake.
+5. Sleep well: it consolidates memory.</p></div>
+</section>
+
+<section id="study" hidden>
+  <div class="card"><h2>💬 Ask Claude: type, snap or attach</h2>
+    <div class="att" id="att"></div>
+    <div class="menu" id="menu" hidden><button class="chip" id="mCam">📷 Camera</button><button class="chip" id="mPh">🖼 Photo</button><button class="chip" id="mFile">📎 File</button></div>
+    <div class="compose"><button class="plus" id="plus" aria-label="Add camera, photo or file">+</button><textarea id="ask" placeholder="Ask anything, or snap a question…"></textarea></div>
+    <button class="go" id="asend">Ask</button>
+    <p class="note">Photos: question pages, diagrams, your handwritten answers. Files: text files (.txt, .md, .csv).</p>
+    <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+    <input type="file" id="fPh" accept="image/*" multiple hidden>
+    <input type="file" id="fFile" accept=".txt,.md,.csv,.json,text/plain" hidden>
+  </div>
+  <div class="card">
+    <div class="row"><div><label for="subj">Subject</label><select id="subj"></select></div>
+    <div><label for="paper">Paper</label><select id="paper"></select></div></div>
+    <label>Chapter</label><div class="chips" id="chaps"></div>
+    <label for="topic">Topic / question</label><input id="topic" placeholder="Optional: type a topic or paste a question">
+    <label>Need</label><div class="chips" id="kinds"></div>
+    <div class="row"><div><label for="lang">Language</label><select id="lang"><option>Bangla</option><option>English</option><option>Bangla + English terms</option></select></div>
+    <div><label for="src">Style</label><select id="src"><option>Selected board pattern</option><option>College test</option></select></div></div>
+    <button class="go" id="go">Generate</button>
+  </div>
+  <div class="card" id="chat" hidden><div id="log"></div>
+    <p class="note">Reply or send your answers with the Ask box above.</p><span id="fu" hidden></span><button id="send" hidden></button></div>
+</section>
+
+<section id="recall" hidden>
+ <div class="card" id="rsetup"><h2>🧠 Active recall</h2>
+  <p class="note">Add your chapter. Claude makes questions; answer from memory first, then check. Missed cards come back.</p>
+  <div class="row"><div><label for="rsubj">Subject</label><select id="rsubj"></select></div><div><label for="rpaper">Paper</label><select id="rpaper"></select></div></div>
+  <label for="rchap">Your chapter</label><input id="rchap" list="rcl" placeholder="Type or pick a chapter"><datalist id="rcl"></datalist>
+  <label for="rnotes">Your notes (optional)</label><textarea id="rnotes" placeholder="Paste your own notes to be tested on them"></textarea>
+  <label for="rn">Number of cards (3–40)</label><input id="rn" type="number" min="3" max="40" value="8">
+  <button class="go" id="rgo">Start recall</button></div>
+ <div class="card" id="rcard" hidden><div class="note" id="rprog"></div><div class="bar"><i id="rbar"></i></div>
+  <div class="q txt" id="rq"></div><textarea id="rans" placeholder="Write your answer from memory first…"></textarea>
+  <button class="go" id="rrev">Reveal answer</button>
+  <div id="rA" hidden><div class="q txt" id="rat"></div><div class="row"><button class="go" id="rgot">✅ Got it</button><button class="go alt" id="rmiss">🔁 Missed</button></div></div></div>
+ <div class="card" id="rdone" hidden><div class="reward" id="rw2"></div><h2 id="rdh"></h2><p class="note" id="rdt"></p><button class="go alt" id="ragain">New chapter</button></div>
+</section>
+
+<section id="exam" hidden>
+  <div class="card" id="setup">
+    <h2>📝 Timed mock exam</h2>
+    <label for="etype">Exam type</label>
+    <select id="etype"><option value="adm">Admission test (MCQ, −0.25 per wrong)</option><option value="bmcq">Board standard MCQ</option><option value="bcq">Board standard written (CQ)</option></select>
+    <div class="row"><div><label for="esubj">Subject</label><select id="esubj"></select></div>
+    <div><label for="epaper">Paper</label><select id="epaper"></select></div></div>
+    <div class="row"><div><label for="en">Questions (1–100)</label><input id="en" type="number" min="1" max="100" value="20"></div><div><label for="emin">Time (minutes)</label><input id="emin" type="number" min="1" max="300" value="20"></div></div>
+    <div class="row"><div><label for="eneg">Penalty per wrong</label><input id="eneg" type="number" min="0" max="2" step="0.05" value="0.25"></div><div><label for="edif">Difficulty</label><select id="edif"><option>Easy</option><option selected>Medium</option><option>Hard</option></select></div></div>
+    <label for="etopic">Chapters / target (optional)</label><input id="etopic" placeholder="e.g. Physics 1st paper, or Engineering admission">
+    <button class="go" id="estart">Start exam</button>
+    <p class="note">Questions are newly written by AI in the real exam pattern; they are not copied past papers.</p>
+  </div>
+  <div class="card" id="room" hidden>
+    <div class="sticky"><span id="eT">00:00</span><span id="eP"></span></div>
+    <div id="qs"></div>
+    <button class="go" id="esub">Submit</button>
+  </div>
+  <div class="card" id="res" hidden><div class="reward" id="rw"></div><h2 id="rh"></h2><div id="rb" class="txt"></div><button class="go alt" id="again">New exam</button></div>
+</section>
+
+<section id="lib" hidden>
+  <div class="card"><h2>Official free resources</h2>
+    <div class="book"><b><a href="https://nctb.gov.bd" target="_blank" rel="noopener">NCTB</a></b><span>Official books: Bangla, Sahopath, English, Science, Math, ICT.</span></div>
+    <div class="book"><b><a href="https://ebook.gov.bd" target="_blank" rel="noopener">National e-Book</a></b><span>Free digital NCTB textbooks.</span></div>
+    <div class="book"><b><a href="https://dhakaeducationboard.gov.bd" target="_blank" rel="noopener">Dhaka Education Board</a></b><span>Syllabus, routines, notices.</span></div></div>
+  <div class="card"><h2>Subjects &amp; papers</h2><p class="note txt">Bangla: 1st Paper, 2nd Paper, Sahopath
+English: 1st Paper, 2nd Paper
+Physics, Chemistry, Biology, Higher Math: 1st Paper, 2nd Paper
+ICT: full syllabus
+
+Every Study, Recall and Exam screen lets you pick the paper.</p></div>
+  <div class="card"><h2>Reference books</h2>
+    <p class="note">Use NCTB books for Bangla 1st, 2nd, Sahopath and English 1st, 2nd. For Physics, Chemistry, Biology, Higher Math and ICT, pair the NCTB book with a certified reference book your teacher recommends. The AI cannot reproduce commercial books or real past papers, but it can explain any topic and make new practice questions.</p></div>
+  <div class="card"><h2>📩 Contact</h2><p class="note">Questions, feedback or ideas? Message me on Instagram.</p><a href="https://www.instagram.com/md.tahsinuzzamanhisan?dmpr=a3VodGwyY2xtaXds" target="_blank" rel="noopener">Instagram: @md.tahsinuzzamanhisan</a></div>
+</section>
+<p class="note" style="text-align:center">AI can make mistakes. Check key facts with your textbook or teacher. Heavy use may briefly hit rate limits.</p>
+</main>
+
+<nav class="tabbar" id="nav">
+  <button data-p="home" aria-pressed="true"><span>🏠</span>Home</button>
+  <button data-p="study" aria-pressed="false"><span>📚</span>Study</button>
+  <button data-p="exam" aria-pressed="false"><span>📝</span>Exam</button>
+  <button data-p="lib" aria-pressed="false"><span>📖</span>Books</button>
+</nav>
+<script>
+var $=function(i){return document.getElementById(i)};
+function S(k,v){try{if(v===undefined){return JSON.parse(localStorage.getItem(k))}localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+var D={"Bangla":{"1st Paper":[],"2nd Paper":[],"Sahopath":[]},"English":{"1st Paper":[],"2nd Paper":[]},
+"Physics":{"1st Paper":["Physical World & Measurement","Vector","Dynamics","Newtonian Mechanics","Work, Energy & Power","Gravitation","Structural Properties of Matter","Periodic Motion","Waves","Ideal Gas & Kinetic Theory"],"2nd Paper":["Thermodynamics","Static Electricity","Current Electricity","Magnetic Effect of Current","Electromagnetic Induction & AC","Geometrical Optics","Physical Optics","Modern Physics","Atomic Model & Nuclear Physics","Semiconductor & Electronics","Astronomy"]},
+"Chemistry":{"1st Paper":["Safe Use of Laboratory","Qualitative Chemistry","Periodic Properties & Chemical Bonding","Chemical Changes","Vocational Chemistry"],"2nd Paper":["Environmental Chemistry","Organic Chemistry","Quantitative Chemistry","Electrochemistry","Economic Chemistry"]},
+"Biology":{"1st Paper":[],"2nd Paper":[]},
+"Higher Math":{"1st Paper":["Matrices & Determinants","Vectors","Straight Lines","Circle","Permutation & Combination","Trigonometric Ratios","Compound Angles","Functions & Graphs","Differentiation","Integration"],"2nd Paper":["Real Numbers & Inequalities","Linear Programming","Complex Numbers","Polynomials & Equations","Binomial Expansion","Conics","Inverse Trig & Trig Equations","Statics","Motion of a Particle in a Plane","Dispersion & Probability"]},
+"ICT":{"Full Syllabus":["ICT: Global & Bangladesh Perspective","Communication Systems & Networking","Number Systems & Digital Devices","Web Design & HTML","Programming Language","Database Management System"]}};
+var KINDS=["Detailed notes","Board-pattern CQ + answers","MCQ + answers","College test + answers","Formula / key points","Solve my question"];
+var kind=KINDS[0],chap="",hist=[],busy=false;
+
+/* nav */
+$("nav").onclick=function(e){var b=e.target.closest("button");if(!b)return;
+ document.querySelectorAll("#nav button").forEach(function(x){x.setAttribute("aria-pressed",String(x===b))});
+ ["home","study","recall","exam","lib"].forEach(function(p){$(p).hidden=p!==b.dataset.p});if(b.dataset.p==="home")stats()};
+function opts(sel,arr){sel.innerHTML="";arr.forEach(function(s){var o=document.createElement("option");o.textContent=s;sel.appendChild(o)})}
+function fillPaper(){opts($("paper"),Object.keys(D[$("subj").value]));fillChaps()}
+function fillChaps(){chap="";var c=$("chaps");c.innerHTML="";var l=D[$("subj").value][$("paper").value]||[];
+ if(!l.length){var s=document.createElement("span");s.className="note";s.textContent="Type the chapter or topic below.";c.appendChild(s);return}
+ l.forEach(function(n){var b=document.createElement("button");b.className="chip";b.textContent=n;b.setAttribute("aria-pressed","false");
+  b.onclick=function(){var on=b.getAttribute("aria-pressed")==="true";c.querySelectorAll(".chip").forEach(function(x){x.setAttribute("aria-pressed","false")});b.setAttribute("aria-pressed",String(!on));chap=on?"":n};c.appendChild(b)})}
+opts($("subj"),Object.keys(D));opts($("esubj"),Object.keys(D));fillPaper();
+$("subj").onchange=fillPaper;$("paper").onchange=fillChaps;
+KINDS.forEach(function(k){var b=document.createElement("button");b.className="chip";b.textContent=k;b.setAttribute("aria-pressed",String(k===kind));
+ b.onclick=function(){kind=k;$("kinds").querySelectorAll(".chip").forEach(function(x){x.setAttribute("aria-pressed",String(x.textContent===k))})};$("kinds").appendChild(b)});
+
+/* stats + review */
+function today(){return new Date().toDateString()}
+function stats(){var st=S("hsc_st")||{days:{},ex:[]},d=st.days,streak=0,t=new Date();
+ for(var i=0;i<400;i++){var k=new Date(t.getTime()-i*864e5).toDateString();if(d[k])streak++;else if(i>0)break;else if(i===0)continue}
+ $("sStreak").textContent=streak;$("sMin").textContent=d[today()]||0;$("sEx").textContent=st.ex.length;
+ $("sAvg").textContent=st.ex.length?Math.round(st.ex.reduce(function(a,b){return a+b},0)/st.ex.length):"–";
+ var tp=S("hsc_tp")||[],due=[];tp.forEach(function(x){var age=Math.floor((Date.now()-x.t)/864e5);if([1,3,7,14].indexOf(age)>-1)due.push(x)});
+ var box=$("due");if(!due.length)return;box.textContent="";
+ due.slice(0,5).forEach(function(x){var b=document.createElement("button");b.className="chip";b.style.margin="3px";b.textContent="🔁 "+x.n;
+  b.onclick=function(){$("subj").value=x.s;fillPaper();$("topic").value=x.n;kind="MCQ + answers";$("nav").querySelector('[data-p="study"]').click()};box.appendChild(b)})}
+function addMin(m){var st=S("hsc_st")||{days:{},ex:[]};st.days[today()]=(st.days[today()]||0)+m;S("hsc_st",st)}
+function addTopic(){var n=chap||$("topic").value.trim();if(!n)return;var tp=S("hsc_tp")||[];tp.push({n:n.slice(0,60),s:$("subj").value,t:Date.now()});S("hsc_tp",tp.slice(-60))}
+
+/* pomodoro */
+var pm={focus:true,left:1500,run:null};
+function pdraw(){var m=Math.floor(pm.left/60),s=pm.left%60,tot=pm.focus?1500:300;$("clk").textContent=(m<10?"0":"")+m+":"+(s<10?"0":"")+s;$("pb").style.width=(100-pm.left/tot*100)+"%"}
+$("pstart").onclick=function(){if(pm.run){clearInterval(pm.run);pm.run=null;$("pstart").textContent="Resume";return}
+ $("pstart").textContent="Pause";pm.run=setInterval(function(){pm.left--;if(pm.left<=0){if(pm.focus){addMin(25);stats();$("pnote").textContent="Great focus! Take a 5 minute break."}else{$("pnote").textContent="Break over. Ready for the next block?"}
+  pm.focus=!pm.focus;pm.left=pm.focus?1500:300;clearInterval(pm.run);pm.run=null;$("pstart").textContent="Start"}pdraw()},1000)};
+$("preset").onclick=function(){clearInterval(pm.run);pm.run=null;pm.focus=true;pm.left=1500;$("pstart").textContent="Start";pdraw()};
+
+/* AI chat (Study) */
+function sys(subj,paper){return "You are Epistrofia, an AI study companion and expert Bangladesh "+LEVEL+" tutor, following the NCTB syllabus and standard reference books. Education board: "+$("board").value+". Subject: "+subj+(paper?", "+paper:"")+". Use plain text, no markdown symbols like ** or #. Write ORIGINAL questions; never claim they are exact past board questions; do not copy book text verbatim. Be accurate and show full working for maths and science."}
+function render(live){$("chat").hidden=false;var log=$("log");log.textContent="";var all=hist.slice();if(live!==null)all.push({role:"assistant",content:live});
+ all.forEach(function(h){var d=document.createElement("div");d.className="msg";var w=document.createElement("div");w.className="who";w.textContent=h.role==="user"?"You":"Tutor";
+  var t=document.createElement("div");t.className="txt";t.textContent=h.content;d.appendChild(w);d.appendChild(t);log.appendChild(d)})}
+async function run(text,first,imgs){imgs=imgs||[];if(busy)return;var sample=await claude.use("sample");if(!sample){alert("AI is not available in this view.");return}
+ busy=true;$("go").disabled=true;$("send").disabled=true;if(first)hist=[];hist.push({role:"user",content:text});render("Thinking…");
+ var pre="Reply language: "+$("lang").value+". Question style: "+$("src").value+". For CQ use stem then ক(1 mark) খ(2) গ(3) ঘ(4). For MCQ give 4 options and an answer key.";
+ var input=[{role:"user",content:sys($("subj").value,$("paper").value)+" "+pre+"\n\nConversation follows."},{role:"assistant",content:"Understood."}].concat(hist);
+ try{var o={cache:false,onText:function(x){render(x.text)}};if(imgs.length){var lim=await sample.limits();if(lim&&lim.images)o.images=imgs;else{hist.pop();render(null);alert("Photos aren’t supported in this view.");busy=false;$("go").disabled=false;$("send").disabled=false;return}}var r=await sample(input,o);hist.push({role:"assistant",content:r.text});render(null);if(first)addTopic()}
+ catch(e){hist.pop();render(null);var p=document.createElement("div");p.className="note";p.textContent=e&&e.code==="rate_limited"?"Too many requests. Wait a moment and try again.":"Couldn’t get an answer. Try again.";$("log").appendChild(p)}
+ busy=false;$("go").disabled=false;$("send").disabled=false}
+$("go").onclick=function(){var t=$("topic").value.trim();if(kind==="Solve my question"&&!t){$("topic").focus();return}
+ run("Request: "+kind+". Chapter: "+(chap||"not specified")+". Topic/question: "+(t||"cover the chapter broadly")+".",true)};
+$("send").onclick=function(){var t=$("fu").value.trim();if(!t)return;$("fu").value="";run(t,false)};
+
+/* Exams */
+var ex=null,tmr=null;
+function show(id){["setup","room","res"].forEach(function(x){$(x).hidden=x!==id})}
+function fmt(s){var m=Math.floor(s/60),r=s%60;return (m<10?"0":"")+m+":"+(r<10?"0":"")+r}
+function getJSON(txt){var c=String(txt).replace(/```json|```/g,"").trim();return JSON.parse(c)}
+$("estart").onclick=async function(){
+ var sample=await claude.use("sample");if(!sample){alert("AI is not available in this view.");return}
+ var type=$("etype").value,subj=$("esubj").value,pap=$("epaper").value,n=Math.max(1,Math.min(100,+$("en").value||20)),topic=$("etopic").value.trim(),dif=$("edif").value,mins=Math.max(1,Math.min(300,+$("emin").value||n)),pen=Math.max(0,+$("eneg").value||0);
+ var b=$("estart");b.disabled=true;b.textContent="Preparing your paper…";
+ try{
+  var ask=type==="bcq"?
+   "Write ONE Bangladesh "+LEVEL+" creative question (সৃজনশীল) for "+subj+(topic?" on "+topic:"")+" in Bangla (technical terms may stay in English). Return ONLY JSON: {\"stem\":\"...\",\"parts\":[{\"label\":\"ক\",\"marks\":1,\"q\":\"...\"},{\"label\":\"খ\",\"marks\":2,\"q\":\"...\"},{\"label\":\"গ\",\"marks\":3,\"q\":\"...\"},{\"label\":\"ঘ\",\"marks\":4,\"q\":\"...\"}]}":
+   "Write "+n+" "+(type==="adm"?"university admission test level (Bangladesh, medium to hard)":"HSC board standard")+" MCQs for "+subj+(topic?" on "+topic:"")+". Language: English unless the subject is Bangla. Exactly one correct option. Return ONLY a JSON array: [{\"q\":\"...\",\"options\":[\"a\",\"b\",\"c\",\"d\"],\"answer\":0,\"why\":\"short explanation\"}] where answer is the index 0-3.";
+  var data=[];if(type==="bcq"){var r=await sample(sys(subj,pap)+"\n\n"+ask,{cache:false,modelTier:"complex"});data=getJSON(r.text)}else{while(data.length<n){var k=Math.min(20,n-data.length);var r2=await sample(sys(subj,pap)+"\n\n"+mk(k,data,type,subj,pap,topic,dif),{cache:false,modelTier:"complex"});data=data.concat(getJSON(r2.text))}}
+  ex={type:type,subj:subj,data:type==="bcq"?data:data.slice(0,n),ans:[],left:mins*60,pen:pen};
+  buildRoom();show("room");
+  clearInterval(tmr);tmr=setInterval(function(){ex.left--;$("eT").textContent="⏱ "+fmt(Math.max(ex.left,0));if(ex.left<=0)submit()},1000);
+ }catch(e){alert("Couldn’t prepare the exam. Please try again.")}
+ b.disabled=false;b.textContent="Start exam"};
+function buildRoom(){var box=$("qs");box.textContent="";$("eT").textContent="⏱ "+fmt(ex.left);
+ if(ex.type==="bcq"){$("eP").textContent="10 marks";var s=document.createElement("div");s.className="q txt";s.textContent=ex.data.stem;box.appendChild(s);
+  ex.data.parts.forEach(function(p,i){var d=document.createElement("div");d.className="q";var l=document.createElement("div");l.className="txt";l.textContent=p.label+") "+p.q+" ["+p.marks+"]";
+   var t=document.createElement("textarea");t.oninput=function(){ex.ans[i]=t.value};d.appendChild(l);d.appendChild(t);box.appendChild(d)});return}
+ $("eP").textContent=ex.data.length+" questions";
+ ex.data.forEach(function(q,i){var d=document.createElement("div");d.className="q";var h=document.createElement("div");h.className="txt";h.textContent=(i+1)+". "+q.q;d.appendChild(h);
+  q.options.forEach(function(o,j){var l=document.createElement("label");l.className="opt";l.textContent=String.fromCharCode(65+j)+". "+o;
+   l.onclick=function(){ex.ans[i]=j;d.querySelectorAll(".opt").forEach(function(x){x.classList.remove("sel")});l.classList.add("sel")};d.appendChild(l)});box.appendChild(d)})}
+async function submit(){if(!ex)return;clearInterval(tmr);var st=S("hsc_st")||{days:{},ex:[]},pct=0,out="";
+ $("esub").disabled=true;
+ if(ex.type==="bcq"){var sample=await claude.use("sample");$("rh").textContent="Marking…";$("rb").textContent="";show("res");
+  var pack=ex.data.parts.map(function(p,i){return p.label+" ["+p.marks+" marks] "+p.q+"\nStudent answer: "+(ex.ans[i]||"(blank)")}).join("\n\n");
+  try{var r=await sample("You are a strict HSC examiner. Stem: "+ex.data.stem+"\n\n"+pack+"\n\nMark each part out of its marks, give a short reason and the model answer. End with a line exactly like: TOTAL: x/10. Plain text only.",{cache:false});
+   out=r.text;var m=out.match(/TOTAL:\s*([\d.]+)\s*\/\s*10/);pct=m?Math.round(parseFloat(m[1])*10):0}catch(e){out="Couldn’t mark this time. Try again."}
+  $("rh").textContent="Result: "+pct+"%";$("rb").textContent=out}
+ else{var c=0,w=0;ex.data.forEach(function(q,i){if(ex.ans[i]===undefined)return;if(ex.ans[i]===q.answer)c++;else w++});
+  var neg=ex.pen||0,score=c-w*neg;pct=Math.max(0,Math.round(score/ex.data.length*100));
+  $("rh").textContent="Score "+score.toFixed(2)+"/"+ex.data.length+" ("+pct+"%) · ✔ "+c+" ✘ "+w+" skipped "+(ex.data.length-c-w);
+  var rb=$("rb");rb.textContent="";
+  ex.data.forEach(function(q,i){var d=document.createElement("div");d.className="q";var h=document.createElement("div");h.textContent=(i+1)+". "+q.q;d.appendChild(h);
+   q.options.forEach(function(o,j){var l=document.createElement("div");l.className="opt"+(j===q.answer?" ok":(ex.ans[i]===j?" no":""));l.textContent=String.fromCharCode(65+j)+". "+o;d.appendChild(l)});
+   var y=document.createElement("div");y.className="note";y.textContent="Why: "+q.why;d.appendChild(y);rb.appendChild(d)});show("res")}
+ st.ex.push(pct);S("hsc_st",st);showRw($("rw"),pct);$("esub").disabled=false;ex=null}
+$("esub").onclick=submit;$("again").onclick=function(){show("setup")};
+var BOARDS=["Mixed Board (all boards)","Dhaka Board","Rajshahi Board","Cumilla Board","Jashore Board","Chattogram Board","Barishal Board","Sylhet Board","Dinajpur Board","Mymensingh Board","Madrasah Board","Technical Board"];
+opts($("board"),BOARDS);var sb=S("hsc_bd");if(sb&&BOARDS.indexOf(sb)>-1)$("board").value=sb;$("board").onchange=function(){S("hsc_bd",$("board").value)};
+var att=[];
+function chips(){var a=$("att");a.textContent="";att.forEach(function(x,i){var s=document.createElement("span");s.textContent=(x.k==="img"?"🖼 ":"📄 ")+x.name+" ✕";s.onclick=function(){att.splice(i,1);chips()};a.appendChild(s)})}
+$("plus").onclick=function(){$("menu").hidden=!$("menu").hidden};
+$("mCam").onclick=function(){$("fCam").click()};$("mPh").onclick=function(){$("fPh").click()};$("mFile").onclick=function(){$("fFile").click()};
+function pick(id,k){$(id).onchange=function(){var inp=this;Array.prototype.slice.call(inp.files).slice(0,4).forEach(function(f){
+ if(k==="img"){if(f.size>5e6){alert("Image too large (max 5 MB).");return}att.push({k:"img",blob:f,name:f.name||"photo"});chips()}
+ else{if(f.size>2e5){alert("File too large (max 200 KB of text).");return}var r=new FileReader();r.onload=function(){att.push({k:"txt",text:String(r.result).slice(0,20000),name:f.name});chips()};r.readAsText(f)}});
+ inp.value="";$("menu").hidden=true}}
+pick("fCam","img");pick("fPh","img");pick("fFile","txt");
+$("asend").onclick=function(){var t=$("ask").value.trim();if(!t&&!att.length){$("ask").focus();return}
+ var im=att.filter(function(x){return x.k==="img"}).map(function(x){return x.blob}),tx=att.filter(function(x){return x.k==="txt"});
+ var msg=(t||"Please help with the attached material.")+(im.length?"\n\n[Attached "+im.length+" image(s): read them carefully and solve or explain any question shown, step by step.]":"")+tx.map(function(x){return "\n\n--- File: "+x.name+" ---\n"+x.text}).join("");
+ $("ask").value="";att=[];chips();run(msg,!hist.length,im)};
+/* customised focus timer */
+$("clk").insertAdjacentHTML("beforebegin",'<div class="row"><div><label for="fm">Focus (min)</label><input id="fm" type="number" min="1" max="240" value="25"></div><div><label for="bm">Break (min)</label><input id="bm" type="number" min="1" max="60" value="5"></div></div>');
+$("clk").parentNode.querySelector("h2").textContent="⏱ Focus timer";
+function fsec(){return Math.max(1,Math.min(240,+$("fm").value||25))*60}
+function bsec(){return Math.max(1,Math.min(60,+$("bm").value||5))*60}
+pm={focus:true,left:fsec(),run:null};
+pdraw=function(){var m=Math.floor(pm.left/60),s=pm.left%60,tot=pm.focus?fsec():bsec();$("clk").textContent=(m<10?"0":"")+m+":"+(s<10?"0":"")+s;$("pb").style.width=(100-pm.left/tot*100)+"%"};
+$("pstart").onclick=function(){if(pm.run){clearInterval(pm.run);pm.run=null;$("pstart").textContent="Resume";return}
+ $("pstart").textContent="Pause";pm.run=setInterval(function(){pm.left--;if(pm.left<=0){var wf=pm.focus;if(wf){addMin(Math.round(fsec()/60));stats();$("pnote").textContent="Great focus! Take a break."}else{$("pnote").textContent="Break over. Ready for the next block?"}
+  pm.focus=!wf;pm.left=pm.focus?fsec():bsec();clearInterval(pm.run);pm.run=null;$("pstart").textContent="Start"}pdraw()},1000)};
+$("preset").onclick=function(){clearInterval(pm.run);pm.run=null;pm.focus=true;pm.left=fsec();$("pstart").textContent="Start";pdraw()};
+$("fm").onchange=$("bm").onchange=$("preset").onclick;
+/* stopwatch */
+$("clk").parentNode.insertAdjacentHTML("afterend",'<div class="card"><h2>⏲ Stopwatch</h2><div class="clock" id="swc">00:00.00</div><div class="row"><button class="go" id="sws">Start</button><button class="go alt" id="swl">Lap</button></div><button class="go alt" id="swr">Reset</button><div class="note txt" id="swlaps"></div></div>');
+var sw={t:0,run:null,base:0,laps:[]};
+function swf(){var ms=sw.t,m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60,c=Math.floor(ms/10)%100;return (m<10?"0":"")+m+":"+(s<10?"0":"")+s+"."+(c<10?"0":"")+c}
+$("sws").onclick=function(){if(sw.run){clearInterval(sw.run);sw.run=null;$("sws").textContent="Resume";return}sw.base=Date.now()-sw.t;$("sws").textContent="Stop";sw.run=setInterval(function(){sw.t=Date.now()-sw.base;$("swc").textContent=swf()},50)};
+$("swl").onclick=function(){if(!sw.t)return;sw.laps.push(swf());$("swlaps").textContent=sw.laps.map(function(x,i){return "Lap "+(i+1)+"  "+x}).join("\n")};
+$("swr").onclick=function(){clearInterval(sw.run);sw.run=null;sw.t=0;sw.laps=[];$("swc").textContent="00:00.00";$("swlaps").textContent="";$("sws").textContent="Start"};
+/* exam extras */
+function epap(){opts($("epaper"),Object.keys(D[$("esubj").value]))}epap();$("esubj").onchange=epap;
+$("etype").options[0].textContent="Admission test (MCQ, with penalty)";
+$("etype").onchange=function(){$("eneg").value=$("etype").value==="adm"?0.25:0};
+function mk(k,have,type,subj,pap,topic,dif){return "Write "+k+" "+(type==="adm"?"university admission test level":LEVEL+" board standard")+" MCQs, difficulty "+dif+", for "+subj+" "+pap+" (Bangladesh, "+$("board").value+")"+(topic?" on "+topic:"")+". Language: English unless the subject is Bangla. Exactly one correct option. "+(have.length?"Do not repeat: "+have.slice(-15).map(function(x){return String(x.q).slice(0,50)}).join(" | ")+". ":"")+"Return ONLY a JSON array: [{\"q\":\"...\",\"options\":[\"a\",\"b\",\"c\",\"d\"],\"answer\":0,\"why\":\"short explanation\"}] where answer is the index 0-3."}
+/* rewards */
+function showRw(el,pct){var t=[[90,"🏆","Gold Champion"],[80,"🥇","Excellent!"],[70,"🥈","Great job!"],[60,"🥉","Good work!"],[40,"⭐","Keep climbing!"],[0,"🌱","Every expert starts here"]].filter(function(x){return pct>=x[0]})[0],xp=10+pct,tot=(S("hsc_xp")||0)+xp;S("hsc_xp",tot);
+ el.textContent="";var b=document.createElement("b");b.textContent=t[1];var n=document.createElement("div");n.textContent=t[2]+" +"+xp+" XP";var l=document.createElement("div");l.className="note";l.textContent="Level "+(Math.floor(tot/200)+1)+" · "+tot+" XP total";el.appendChild(b);el.appendChild(n);el.appendChild(l)}
+var lv=document.createElement("div");lv.id="lvl";lv.className="note";lv.style.cssText="text-align:center;margin:-4px 0 10px";document.querySelector("#home .card").after(lv);
+function lvl(){var xp=S("hsc_xp")||0;$("lvl").textContent="⭐ Level "+(Math.floor(xp/200)+1)+" · "+xp+" XP · "+(200-xp%200)+" XP to next level"}
+var _s0=stats;stats=function(){_s0();lvl()};
+/* active recall */
+$("nav").querySelector('[data-p="exam"]').insertAdjacentHTML("beforebegin",'<button data-p="recall" aria-pressed="false"><span>🧠</span>Recall</button>');
+var rc=null;
+function rch(){var l=D[$("rsubj").value][$("rpaper").value]||[];$("rcl").innerHTML="";l.forEach(function(n){var o=document.createElement("option");o.value=n;$("rcl").appendChild(o)})}
+function rpap(){opts($("rpaper"),Object.keys(D[$("rsubj").value]));rch()}
+opts($("rsubj"),Object.keys(D));rpap();$("rsubj").onchange=rpap;$("rpaper").onchange=rch;
+function rshow(id){["rsetup","rcard","rdone"].forEach(function(x){$(x).hidden=x!==id})}
+function rnext(){if(!rc.q.length){rfin();return}$("rq").textContent=rc.q[0].q;$("rans").value="";$("rA").hidden=true;$("rrev").hidden=false;$("rprog").textContent="Remaining "+rc.q.length+" · Done "+rc.got+"/"+rc.n;$("rbar").style.width=(rc.got/rc.n*100)+"%"}
+function rfin(){var pct=Math.round(rc.first/rc.n*100);$("rdh").textContent="Recalled "+rc.first+"/"+rc.n+" on the first try ("+pct+"%)";$("rdt").textContent="This chapter will show up in Home → Due for review after 1, 3, 7 and 14 days.";showRw($("rw2"),pct);var tp=S("hsc_tp")||[];tp.push({n:rc.chap.slice(0,60),s:rc.subj,t:Date.now()});S("hsc_tp",tp.slice(-60));rshow("rdone")}
+$("rrev").onclick=function(){$("rat").textContent=rc.q[0].a;$("rA").hidden=false;$("rrev").hidden=true};
+$("rgot").onclick=function(){var c=rc.q.shift();if(!c.m)rc.first++;rc.got++;rnext()};
+$("rmiss").onclick=function(){var c=rc.q.shift();c.m=1;rc.q.push(c);rnext()};
+$("ragain").onclick=function(){rshow("rsetup")};
+$("rgo").onclick=async function(){var ch=$("rchap").value.trim(),notes=$("rnotes").value.trim();if(!ch&&!notes){$("rchap").focus();return}
+ var sample=await claude.use("sample");if(!sample){alert("AI is not available in this view.");return}
+ var n=Math.max(3,Math.min(40,+$("rn").value||8)),subj=$("rsubj").value,pap=$("rpaper").value,b=$("rgo");b.disabled=true;b.textContent="Making your cards…";
+ try{var r=await sample(sys(subj,pap)+"\n\nMake "+n+" active-recall flashcards for chapter: "+(ch||"my notes")+". "+(notes?"Base them ONLY on these student notes:\n"+notes.slice(0,8000)+"\n":"Cover the key ideas of this chapter in the NCTB syllabus.")+" Mix definitions, why/how questions and application. Language: "+$("lang").value+". Return ONLY a JSON array: [{\"q\":\"...\",\"a\":\"concise model answer (1-3 lines)\"}].",{cache:false,modelTier:"complex"});
+  var cards=getJSON(r.text).slice(0,n);rc={q:cards,n:cards.length,got:0,first:0,chap:ch||"my notes",subj:subj};rshow("rcard");rnext()}
+ catch(e){alert("Couldn’t make cards. Try again.")}b.disabled=false;b.textContent="Start recall"};
+/* ===== v5: Claude-style study chat, 3D badges, sound ===== */
+function mkEl(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+var AC=null,snd=S('hsc_snd')!==false;
+document.addEventListener('pointerdown',function(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}});
+function tone(f,t,d,ty,v){if(!AC||!snd)return;var o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+t;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(v,n+.02);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g);g.connect(AC.destination);o.start(n);o.stop(n+d+.05)}
+var FAN=[[523,659,784,1047,1319,1568],[523,659,784,1047,1319],[523,659,784,1047],[440,554,659,880],[392,523,659],[330,392,440]];
+function fanfare(ti,up){FAN[ti].forEach(function(f,i){tone(f,i*.11,.4,'triangle',.28);tone(f*2,i*.11,.3,'sine',.07)});if(ti<=1)tone(130,0,.9,'sawtooth',.08);if(up)[880,1175,1568,2093].forEach(function(f,i){tone(f,1+i*.09,.35,'sine',.2)})}
+var hero=document.querySelector('.hero');hero.style.position='relative';
+var sb=mkEl('button','',snd?'🔊':'🔇');sb.setAttribute('aria-label','Sound');sb.style.cssText='position:absolute;top:10px;right:10px;border:0;background:rgba(255,255,255,.25);color:#fff;border-radius:50%;width:36px;height:36px;font-size:1.1rem;cursor:pointer';
+sb.onclick=function(){snd=!snd;S('hsc_snd',snd);sb.textContent=snd?'🔊':'🔇';if(snd){tone(660,0,.2,'sine',.2)}};hero.appendChild(sb);
+hero.insertAdjacentHTML('beforeend','<div style="margin-top:10px"><div style="display:flex;justify-content:space-between;font-weight:800;font-size:1.05rem"><span id="hlL">⭐ Level 1</span><span id="hlX">0 XP</span></div><div class="bar" style="background:rgba(255,255,255,.3);height:10px"><i id="hlB" style="background:#fff;width:0"></i></div></div>');
+lvl=function(){var xp=S('hsc_xp')||0;$('hlL').textContent='⭐ Level '+(Math.floor(xp/200)+1);$('hlX').textContent=xp+' XP · '+(200-xp%200)+' to next';$('hlB').style.width=(xp%200)/2+'%';var l=$('lvl');if(l)l.textContent='⭐ Level '+(Math.floor(xp/200)+1)+' · '+xp+' XP'};
+/* 3D badges */
+var TIERS=[[90,'🏆','Gold Champion',['#fff6b0','#f5b301','#9a5b00']],[80,'🥇','Excellent!',['#fff0a0','#e8a800','#8a5200']],[70,'🥈','Great job!',['#ffffff','#c4cad6','#5f6675']],[60,'🥉','Good work!',['#ffd9b0','#cd7f32','#7a3e0c']],[40,'⭐','Keep climbing!',['#c8f5ee','#2dd4bf','#0f6b5e']],[0,'🌱','Every expert starts here',['#e6f9d0','#7ccf4a','#2f6b1a']]];
+showRw=function(el,pct){var ti=0;for(var i=0;i<TIERS.length;i++){if(pct>=TIERS[i][0]){ti=i;break}}var t=TIERS[ti],xp=10+pct,old=S('hsc_xp')||0,tot=old+xp;S('hsc_xp',tot);
+ el.textContent='';var st=mkEl('div','stage'),m=mkEl('div','medal');['--m1','--m2','--m3'].forEach(function(v,k){m.style.setProperty(v,t[3][k])});m.appendChild(mkEl('span','',t[1]));st.appendChild(m);el.appendChild(st);
+ var pl=mkEl('div','plate',t[2]);['--m1','--m2','--m3'].forEach(function(v,k){pl.style.setProperty(v,t[3][k])});el.appendChild(pl);
+ el.appendChild(mkEl('div','',' +'+xp+' XP'));el.appendChild(mkEl('div','note','Level '+(Math.floor(tot/200)+1)+' · '+tot+' XP total'));
+ if(ti<=3){for(var c=0;c<28;c++){var f=mkEl('i','cf');f.style.left=(Math.random()*100)+'%';f.style.background=['#f5b301','#5b4bff','#14b8a6','#ef4444','#22c55e'][c%5];f.style.animationDelay=(Math.random()*.7)+'s';f.style.setProperty('--dx',(Math.random()*90-45)+'px');el.appendChild(f)}}
+ lvl();fanfare(ti,Math.floor(tot/200)>Math.floor(old/200))};
+/* Claude-style study chat */
+$('study').innerHTML='<div class="card"><div class="row"><div><label for="subj">Subject</label><select id="subj"></select></div><div><label for="paper">Paper</label><select id="paper"></select></div></div><label for="chapin">Chapter (optional)</label><input id="chapin" list="cl" placeholder="Pick or type a chapter"><datalist id="cl"></datalist><details><summary class="note" style="margin-top:8px">⚙️ Language &amp; style</summary><div class="row"><div><label for="lang">Language</label><select id="lang"><option>Bangla</option><option>English</option><option>Bangla + English terms</option></select></div><div><label for="src">Style</label><select id="src"><option>Selected board pattern</option><option>College test</option></select></div></div></details><button class="chip" id="newc" style="margin-top:8px">✨ New chat</button><input id="topic" hidden></div><div id="thread"></div><div class="composer"><div><div class="att" id="att"></div><div class="menu" id="menu" hidden><button class="chip" id="mCam">📷 Camera</button><label class="chip" for="fPh">🖼 Photo</label><label class="chip" for="fFile">📎 File</label></div><div class="compose"><button class="plus" id="plus" aria-label="Add camera, photo or file">+</button><textarea id="ask" rows="1" placeholder="Ask your tutor…"></textarea><button class="sendb" id="asend" aria-label="Send">↑</button></div></div><input class="vh" type="file" id="fCam" accept="image/*" capture="environment"><input class="vh" type="file" id="fPh" accept="image/*" multiple><input class="vh" type="file" id="fFile" accept=".txt,.md,.csv,.json,text/plain"></div>';
+function fillCl(){var l=D[$('subj').value][$('paper').value]||[];$('cl').innerHTML='';l.forEach(function(n){var o=document.createElement('option');o.value=n;$('cl').appendChild(o)})}
+fillPaper=function(){opts($('paper'),Object.keys(D[$('subj').value]));fillCl()};
+opts($('subj'),Object.keys(D));fillPaper();$('subj').onchange=fillPaper;$('paper').onchange=fillCl;
+$('chapin').oninput=function(){chap=this.value};
+function autosize(){var a=$('ask');a.style.height='auto';a.style.height=Math.min(a.scrollHeight,140)+'px'}
+$('ask').oninput=autosize;
+$('ask').onkeydown=function(e){if(e.key==='Enter'&&!e.shiftKey&&window.innerWidth>700){e.preventDefault();$('asend').click()}};
+$('plus').onclick=function(){$('menu').hidden=!$('menu').hidden};
+async function cam(){try{var s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});var ov=mkEl('div'),v=mkEl('video'),bar=mkEl('div'),sn=mkEl('button','go','📸 Snap'),cl=mkEl('button','go alt','Close');
+ ov.style.cssText='position:fixed;inset:0;background:#000;z-index:50;display:flex;flex-direction:column';v.autoplay=true;v.playsInline=true;v.muted=true;v.srcObject=s;v.style.cssText='flex:1;min-height:0;width:100%;object-fit:contain';bar.style.cssText='display:flex;gap:10px;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px))';
+ function stop(){s.getTracks().forEach(function(t){t.stop()});ov.remove()}cl.onclick=stop;
+ sn.onclick=function(){if(!v.videoWidth)return;var c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);c.toBlob(function(b){if(b){att.push({k:'img',blob:b,name:'camera.jpg'});chips()}stop()},'image/jpeg',.85)};
+ bar.appendChild(sn);bar.appendChild(cl);ov.appendChild(v);ov.appendChild(bar);document.body.appendChild(ov);$('menu').hidden=true}catch(e){$('fCam').click()}}
+$('mCam').onclick=cam;
+pick('fCam','img');pick('fPh','img');pick('fFile','txt');
+var SUG=[['💡 Explain a chapter','Explain {c} simply with a worked example and an exam tip.'],['📝 Board CQ + answers','Give me 2 board-pattern creative questions (CQ) with full model answers on {c}.'],['✅ MCQ practice','Give me 10 MCQs on {c} with an answer key and short explanations.'],['📚 Revision sheet','Make a one-page revision sheet for {c}: key points, formulas and common mistakes.'],['🎯 Likely questions','List the most important exam topics in {c} and why they matter.'],['🧮 Solve a problem','Solve this problem step by step: ']];
+function draw(live){var th=$('thread');th.textContent='';
+ if(!hist.length&&live===null){var h=mkEl('div','hello'),g=mkEl('div','sug'),ic=mkEl('div');ic.style.color='var(--a)';ic.appendChild(logo(54));h.appendChild(ic);h.appendChild(mkEl('h2','','Hi, I’m Epistrofia. What shall we study?'));h.appendChild(mkEl('p','note','Pick a shortcut or type your question.'));
+  SUG.forEach(function(s){var b=mkEl('button','',s[0]);b.onclick=function(){if(s[1].indexOf('{c}')<0){$('ask').value=s[1];autosize();$('menu').hidden=false;$('ask').focus();return}var ch=($('chapin').value||'').trim();if(ch){chat(s[1].replace('{c}',ch),[],[],null)}else{$('ask').value=s[1].replace('{c}','[my chapter]');autosize();$('ask').focus()}};g.appendChild(b)});h.appendChild(g);th.appendChild(h);return}
+ hist.concat(live!==null?[{role:'assistant',content:live}]:[]).forEach(function(m,i){
+  if(m.role==='user'){var u=mkEl('div','ub');if(m.urls&&m.urls.length){var tb=mkEl('div','thumbs');m.urls.forEach(function(x){var im=document.createElement('img');im.src=x;tb.appendChild(im)});u.appendChild(tb)}if(m.files&&m.files.length)u.appendChild(mkEl('div','note','📄 '+m.files.join(', ')));u.appendChild(mkEl('div','txt',m.show||m.content));th.appendChild(u)}
+  else{var a=mkEl('div','ab'),b=mkEl('div'),t=mkEl('div','txt',m.content);var av=mkEl('div','av');av.appendChild(logo(16));a.appendChild(av);b.appendChild(t);
+   if(live===null||i<hist.length){var ac=mkEl('div','acts'),cp=mkEl('button','','📋 Copy');cp.onclick=function(){try{navigator.clipboard.writeText(m.content);cp.textContent='✅ Copied'}catch(e){}};ac.appendChild(cp);b.appendChild(ac)}a.appendChild(b);th.appendChild(a)}})}
+function bottom(){var l=$('thread').lastElementChild;if(l)l.scrollIntoView({block:'end'})}
+async function chat(text,imgs,urls,show,files){if(busy)return;var sample=await claude.use('sample');if(!sample){alert('AI is not available in this view.');return}
+ busy=true;$('asend').disabled=true;hist.push({role:'user',content:text,show:show,urls:urls,files:files});draw('Thinking…');bottom();
+ var ctx=($('chapin').value||'').trim();
+ var input=[{role:'user',content:sys($('subj').value,$('paper').value)+' Reply language: '+$('lang').value+'. Question style: '+$('src').value+'.'+(ctx?' Current chapter: '+ctx+'.':'')+' Be concise and well structured; for CQ use stem then ক(1) খ(2) গ(3) ঘ(4); for MCQ give 4 options and an answer key.\n\nConversation follows.'},{role:'assistant',content:'Understood.'}].concat(hist.map(function(h){return{role:h.role,content:h.content}}));
+ try{var o={cache:false,onText:function(x){draw(x.text)}};if(imgs&&imgs.length){var lim=await sample.limits();if(lim&&lim.images)o.images=imgs;else throw {code:'noimg'}}
+  var r=await sample(input,o);hist.push({role:'assistant',content:r.text});draw(null);bottom();if(hist.length===2)addTopic()}
+ catch(e){hist.pop();draw(null);var p=mkEl('div','note',e&&e.code==='rate_limited'?'Too many requests. Wait a moment and try again.':(e&&e.code==='noimg'?'Photos aren’t supported in this view.':'Couldn’t get an answer. Please try again.'));$('thread').appendChild(p)}
+ busy=false;$('asend').disabled=false}
+$('asend').onclick=function(){var t=$('ask').value.trim();if(!t&&!att.length){$('ask').focus();return}
+ var im=att.filter(function(x){return x.k==='img'}),tx=att.filter(function(x){return x.k==='txt'}),blobs=im.map(function(x){return x.blob}),urls=blobs.map(function(b){return URL.createObjectURL(b)});
+ var msg=(t||'Please help with the attached material.')+(im.length?'\n\n[Attached '+im.length+' image(s): read them carefully and solve or explain what is shown, step by step.]':'')+tx.map(function(x){return '\n\n--- File: '+x.name+' ---\n'+x.text}).join('');
+ $('ask').value='';autosize();$('menu').hidden=true;att=[];chips();chat(msg,blobs,urls,t||'(attachment)',tx.map(function(x){return x.name}))};
+$('newc').onclick=function(){if(busy)return;hist=[];draw(null)};
+draw(null);
+$('nav').addEventListener('click',function(e){var b=e.target.closest('button');if(b&&b.dataset.p==='study'&&$('topic').value){$('ask').value='Quiz me with 5 MCQs on: '+$('topic').value;$('topic').value='';autosize()}});
+/* ===== v6: Epistrofi brand + reliable attachments ===== */
+function logo(sz){var N='http://www.w3.org/2000/svg',s=document.createElementNS(N,'svg'),p=document.createElementNS(N,'path');s.setAttribute('viewBox','0 0 48 48');s.setAttribute('width',sz);s.setAttribute('height',sz);s.setAttribute('aria-label','Epistrofi');p.setAttribute('d','M12 24H36A12 12 0 1 0 32.5 32.5');p.setAttribute('fill','none');p.setAttribute('stroke','currentColor');p.setAttribute('stroke-width','4.6');p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-linejoin','round');s.appendChild(p);return s}
+var h1=hero.querySelector('h1');h1.textContent='';h1.style.cssText='display:flex;align-items:center;gap:8px';h1.appendChild(logo(30));h1.appendChild(document.createTextNode('Epistrofi'));
+hero.querySelector('p').textContent='Your HSC study companion · Mock exams · Admission test';document.title='Epistrofi · HSC AI';
+$('ask').placeholder='Message Epistrofi…';
+function toast(m){var t=$('toast');if(!t){t=mkEl('div');t.id='toast';t.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));background:#111;color:#fff;padding:8px 14px;border-radius:12px;font-size:.85rem;z-index:60;max-width:90%;text-align:center';document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(function(){t.hidden=true},3800)}
+window.alert=toast;
+function shrink(f){return new Promise(function(res,rej){var u=URL.createObjectURL(f),im=new Image();im.onload=function(){var s=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){b?res(b):rej()},'image/jpeg',.85)};im.onerror=function(){URL.revokeObjectURL(u);rej()};im.src=u})}
+function pickAny(id){$(id).onchange=function(){var inp=this,fs=Array.prototype.slice.call(inp.files).slice(0,4);
+ fs.forEach(function(f){var nm=f.name||'file',isImg=(f.type||'').indexOf('image/')===0;
+  if(isImg){shrink(f).then(function(b){att.push({k:'img',blob:b,name:nm});chips()}).catch(function(){if(f.size<4e6){att.push({k:'img',blob:f,name:nm});chips()}else toast('Couldn’t read that photo. Try another.')})}
+  else if(/\.pdf$/i.test(nm)||f.type==='application/pdf'){toast('PDFs aren’t supported yet. Take a photo of the page instead.')}
+  else{var r=new FileReader();r.onload=function(){var t=String(r.result);if(t.length>20000)toast('Long file: using the first part.');att.push({k:'txt',text:t.slice(0,20000),name:nm});chips()};r.onerror=function(){toast('Couldn’t read that file.')};r.readAsText(f)}});
+ inp.value='';$('menu').hidden=true}}
+$('mCam').outerHTML='<label class="chip" for="fCam">📷 Camera</label>';
+$('fFile').accept='image/*,.txt,.md,.csv,.json,text/plain';
+pickAny('fCam');pickAny('fPh');pickAny('fFile');
+var cl2=$('menu').querySelector('label[for="fCam"]'),cb=mkEl('button','chip','📷 Camera');cb.id='mCam';cb.type='button';cl2.replaceWith(cb);
+cb.onclick=function(){if(window.matchMedia&&matchMedia('(pointer:coarse)').matches){$('fCam').click()}else if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){cam()}else{$('fCam').click()}};
+function openCam(){if(window.matchMedia&&matchMedia('(pointer:coarse)').matches){$('fCam').click()}else if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){cam()}else{$('fCam').click()}}
+function sheet(){if($('sheet'))return;var ov=mkEl('div');ov.id='sheet';ov.style.cssText='position:fixed;inset:0;background:rgba(10,25,40,.55);z-index:70;display:flex;align-items:flex-end;justify-content:center';
+ var box=mkEl('div'),ti=mkEl('div','','Add to your question');box.style.cssText='width:100%;max-width:520px;background:var(--card);color:var(--text);border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))';ti.style.cssText='font-weight:700;margin-bottom:10px';box.appendChild(ti);
+ function close(){ov.remove()}
+ [['📷','Camera','Take a photo of a question or notes',function(){openCam()}],['🖼','Photo','Choose from your gallery',function(){$('fPh').click()}],['📎','Files','Text files or images',function(){$('fFile').click()}]].forEach(function(o){if((o[1]==='Camera'&&!CAP.cam)||(o[1]==='Photo'&&!CAP.photo)||(o[1]==='Files'&&!CAP.file))return;var b=mkEl('button'),ic=mkEl('span','',o[0]),d=mkEl('div'),n=mkEl('b','',o[1]);b.type='button';b.style.cssText='display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;cursor:pointer';ic.style.fontSize='1.6rem';n.style.display='block';d.appendChild(n);d.appendChild(mkEl('span','note',o[2]));b.appendChild(ic);b.appendChild(d);b.onclick=function(){close();o[3]()};box.appendChild(b)});
+ var c=mkEl('button','go alt','Cancel');c.onclick=close;box.appendChild(c);ov.appendChild(box);ov.onclick=function(e){if(e.target===ov)close()};document.body.appendChild(ov)}
+$('plus').onclick=sheet;$('menu').style.display='none';
+/* ===== v7: feature detection + standalone safety ===== */
+if(!window.claude){window.claude={use:function(){return Promise.resolve(null)}}}
+var CAP={cam:false,photo:!!(window.FileReader&&window.URL&&window.HTMLCanvasElement&&HTMLCanvasElement.prototype.toBlob),file:!!window.FileReader};
+function capUpdate(){$('plus').hidden=!(CAP.cam||CAP.photo||CAP.file)}
+CAP.cam=CAP.photo&&!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
+if(!CAP.cam&&CAP.photo&&navigator.mediaDevices&&navigator.mediaDevices.enumerateDevices){navigator.mediaDevices.enumerateDevices().then(function(l){CAP.cam=l.some(function(d){return d.kind==='videoinput'});capUpdate()}).catch(function(){})}
+capUpdate();
+/* v8: no attachments in Study */
+capUpdate=function(){};var pl8=$('plus');if(pl8)pl8.remove();$('att').style.display='none';$('menu').style.display='none';
+/* ===== v9: Epistrofia, top nav, humanities & commerce, intro ===== */
+h1.lastChild.textContent='Epistrofia';document.title='Epistrofia · HSC AI';$('ask').placeholder='Message Epistrofia…';
+hero.querySelector('svg').setAttribute('aria-label','Epistrofia');
+hero.querySelector('p').textContent='Science · Humanities · Commerce · Mock exams · Admission test';
+var GR=[['Common',['Bangla','English','ICT']],['Science',['Physics','Chemistry','Biology','Higher Math']],['Humanities',['Economics','Civics & Good Governance','Social Work','History of Bangladesh & World Civilization','Islamic History & Culture','Logic','Sociology','Islamic Studies','Geography','Psychology','Agriculture Studies']],['Commerce',['Accounting','Business Organization & Management','Production Management & Marketing','Finance, Banking & Insurance']],['Humanities & Commerce',['Statistics']]];
+GR.slice(2).forEach(function(g){g[1].forEach(function(n){if(!D[n])D[n]={'1st Paper':[],'2nd Paper':[]}})});
+function grpSel(id){var s=$(id),cur=s.value;s.innerHTML='';GR.forEach(function(g){var og=document.createElement('optgroup');og.label=g[0];g[1].forEach(function(n){if(!D[n])return;var o=document.createElement('option');o.textContent=n;og.appendChild(o)});s.appendChild(og)});if(D[cur])s.value=cur}
+grpSel('subj');grpSel('rsubj');grpSel('esubj');fillPaper();rpap();epap();
+Array.prototype.forEach.call(document.querySelectorAll('#lib h2'),function(h){if(h.textContent.indexOf('Subjects')===0)h.nextElementSibling.textContent='Common: Bangla (1st, 2nd, Sahopath), English (1st, 2nd), ICT\nScience: Physics, Chemistry, Biology, Higher Math (1st, 2nd)\nHumanities: Economics, Civics & Good Governance, Social Work, History of Bangladesh & World Civilization, Islamic History & Culture, Logic, Sociology, Islamic Studies, Geography, Psychology, Agriculture Studies (1st, 2nd)\nCommerce: Accounting, Business Organization & Management, Production Management & Marketing, Finance, Banking & Insurance (1st, 2nd)\nHumanities & Commerce: Statistics (1st, 2nd)\n\nStudy, Recall and Exam let you pick the subject and paper.'});
+/* attention-priming intro */
+function intro(){var td=today();if(S('hsc_intro')===td)return;var ov=mkEl('div'),lg=mkEl('div'),nm=mkEl('div','','Epistrofia'),hd=mkEl('div','','Let’s get your brain ready'),ring=mkEl('div'),ph=mkEl('div','','Breathe in…'),why=mkEl('div','','A minute of slow breathing helps many people settle and focus. Then choose one clear goal for today.'),go=mkEl('button','go','Continue'),sk=mkEl('button','','Skip');
+ ov.id='intro';ov.style.cssText='position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;color:#fff;background:linear-gradient(160deg,#17344B,#2c5a78 55%,#5B8F91)';
+ lg.appendChild(logo(56));nm.style.cssText='font-size:1.7rem;font-weight:800;letter-spacing:.03em';hd.style.cssText='font-size:1.1rem;opacity:.95';
+ ring.style.cssText='width:150px;height:150px;border-radius:50%;margin:16px 0;background:radial-gradient(circle at 35% 30%,#fff,#a9d6d7 55%,#5B8F91);box-shadow:0 0 44px rgba(169,214,215,.6);animation:breathe 14s ease-in-out infinite';
+ ph.style.cssText='font-size:1.4rem;font-weight:700;min-height:2rem';why.style.cssText='max-width:340px;font-size:.9rem;opacity:.85';go.style.cssText='max-width:260px;background:#fff;color:#17344B';sk.style.cssText='background:none;border:0;color:#fff;opacity:.8;font:inherit;cursor:pointer';
+ var t0=Date.now(),iv=setInterval(function(){var t=((Date.now()-t0)/1000)%14;ph.textContent=t<4?'Breathe in…':t<8?'Hold…':'Breathe out…'},200);
+ function done(){S('hsc_intro',td);clearInterval(iv);ov.remove()}
+ function nav(p){done();var b=$('nav').querySelector('[data-p="'+p+'"]');if(b)b.click()}
+ function step2(){clearInterval(iv);[ring,ph,why,go,sk,hd].forEach(function(e){e.remove()});var q=mkEl('div','','What’s your focus today?');q.style.cssText='font-size:1.25rem;font-weight:700;margin-top:8px';ov.appendChild(q);
+  var st=mkEl('div','','🔥 '+$('sStreak').textContent+'-day streak · Small steps every day add up');st.style.cssText='font-size:.85rem;opacity:.85';ov.appendChild(st);
+  [['📚 Learn a chapter','study'],['🧠 Active recall','recall'],['📝 Practice exam','exam'],['⏱ Start a focus timer','home']].forEach(function(o){var b=mkEl('button','go',o[0]);b.style.cssText='max-width:280px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.5)';b.onclick=function(){nav(o[1])};ov.appendChild(b)})}
+ go.onclick=step2;sk.onclick=done;[lg,nm,hd,ring,ph,why,go,sk].forEach(function(e){ov.appendChild(e)});document.body.appendChild(ov)}
+h1.style.cursor='pointer';h1.onclick=function(){S('hsc_intro',null);intro()};
+intro();
+/* ===== v10: SSC + HSC levels, full library, new intro ===== */
+var LEVEL='HSC';
+var GRS=[['Common',['Bangla','English','Mathematics','ICT','Religion & Moral Education','Bangladesh & Global Studies']],['Science',['Physics','Chemistry','Biology','Higher Mathematics']],['Humanities',['Geography & Environment','History of Bangladesh & World Civilization','Civics & Citizenship','Economics','Home Science','Agriculture Studies']],['Business',['Accounting','Finance & Banking','Business Entrepreneurship']],['Humanities & Business',['General Science']]];
+var DS={};GRS.forEach(function(g){g[1].forEach(function(n){DS[n]={};(n==='Bangla'||n==='English'?['1st Paper','2nd Paper']:['Full Syllabus']).forEach(function(p){DS[n][p]=[]})})});
+var DH=D,GRH=GR;
+var lw=mkEl('div');lw.style.cssText='display:flex;gap:6px;margin-top:8px';
+['HSC','SSC'].forEach(function(l){var b=mkEl('button','chip',l);b.dataset.l=l;b.onclick=function(){setLevel(l)};lw.appendChild(b)});hero.insertBefore(lw,$('board'));
+function goTab(p){var b=$('nav').querySelector('[data-p="'+p+'"]');if(b)b.click()}
+function setLevel(l){LEVEL=l;S('hsc_lvlsel',l);D=l==='SSC'?DS:DH;GR=l==='SSC'?GRS:GRH;['subj','rsubj','esubj'].forEach(grpSel);fillPaper();rpap();epap();
+ $('etype').options[0].disabled=l==='SSC';if(l==='SSC'&&$('etype').value==='adm')$('etype').value='bmcq';
+ hero.querySelector('p').textContent=l==='SSC'?'SSC · Science · Humanities · Business · Mock exams':'HSC · Science · Humanities · Commerce · Mock exams · Admission';
+ Array.prototype.forEach.call(lw.children,function(b){var on=b.dataset.l===l;b.style.background=on?'#fff':'rgba(255,255,255,.2)';b.style.color=on?'#17344B':'#fff';b.style.borderColor='rgba(255,255,255,.6)';b.style.fontWeight=on?'700':'400'});
+ hist=[];draw(null);libRender()}
+function libRender(){var box=$('libList');if(!box){box=mkEl('div');box.id='libList';$('lib').insertBefore(box,$('lib').firstChild)}box.textContent='';
+ var hd=mkEl('div','card');hd.appendChild(mkEl('h2','','📖 '+LEVEL+' library · all groups'));hd.appendChild(mkEl('p','note','Tap a subject to study or recall it with Epistrofia, or open the official free NCTB books. Bangla, English and ICT are core for every group.'));box.appendChild(hd);
+ GR.forEach(function(g){var c=mkEl('div','card');c.appendChild(mkEl('h2','',g[0]));g[1].forEach(function(n){if(!D[n])return;var r=mkEl('div','book'),ac=mkEl('div','chips');r.appendChild(mkEl('b','',n));r.appendChild(mkEl('span','',Object.keys(D[n]).join(' · ')));
+  var a1=mkEl('a','chip','📘 NCTB book');a1.href='https://nctb.gov.bd';a1.target='_blank';a1.rel='noopener';
+  var a2=mkEl('button','chip','📚 Study');a2.onclick=function(){$('subj').value=n;fillPaper();goTab('study')};
+  var a3=mkEl('button','chip','🧠 Recall');a3.onclick=function(){$('rsubj').value=n;rpap();goTab('recall')};
+  ac.appendChild(a1);ac.appendChild(a2);ac.appendChild(a3);r.appendChild(ac);c.appendChild(r)});box.appendChild(c)})}
+Array.prototype.forEach.call(document.querySelectorAll('#lib h2'),function(h){if(h.textContent.indexOf('Subjects')===0)h.parentNode.remove()});
+/* attractive intro */
+function intro(){var td=today();if($('intro'))return;var ov=mkEl('div');ov.id='intro';
+ ov.style.cssText='position:fixed;inset:0;z-index:100;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:#fff;background:radial-gradient(circle at 30% 20%,#2c5a78,#17344B 55%,#0b1c2a)';
+ ['left:-60px;top:8%;width:220px;height:220px;background:#5B8F91;animation-delay:0s','right:-70px;top:52%;width:250px;height:250px;background:#2c5a78;animation-delay:1.2s','left:30%;bottom:-90px;width:230px;height:230px;background:#5B8F91;animation-delay:2.4s'].forEach(function(s){var o=mkEl('div');o.style.cssText='position:absolute;border-radius:50%;filter:blur(50px);opacity:.5;animation:floaty 6s ease-in-out infinite;'+s;ov.appendChild(o)});
+ var lg=mkEl('div'),lgo=logo(84),lp=lgo.querySelector('path');lp.style.strokeDasharray='100';lp.style.strokeDashoffset='100';lp.style.animation='draw 1.4s ease forwards .2s';lg.appendChild(lgo);lg.style.position='relative';
+ var nm=mkEl('div');nm.style.cssText='font-size:2rem;font-weight:800;letter-spacing:.04em;position:relative';'Epistrofia'.split('').forEach(function(ch,i){var s=mkEl('span','',ch);s.style.cssText='display:inline-block;opacity:0;animation:rise .5s ease forwards '+(1.1+i*.06)+'s';nm.appendChild(s)});
+ var sub=mkEl('div','','Your focused-study companion');sub.style.cssText='opacity:0;animation:rise .6s ease forwards 1.9s;position:relative';
+ var tips=[['🧠','Recall beats rereading','Testing yourself builds stronger memory than reading again.'],['📈','Spacing beats cramming','Short sessions over many days make learning last.'],['😴','Sleep locks it in','Rest helps your brain store what you studied.']],ti=0;
+ var tb=mkEl('div'),dots=mkEl('div'),sk=mkEl('button','','Skip');tb.style.cssText='min-height:120px;max-width:330px;margin-top:18px;position:relative';dots.style.cssText='display:flex;gap:6px;justify-content:center;position:relative';tips.forEach(function(){var d=mkEl('i');d.style.cssText='width:8px;height:8px;border-radius:50%;background:#fff';dots.appendChild(d)});
+ sk.style.cssText='position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:16px;background:none;border:0;color:#fff;opacity:.8;font:inherit;cursor:pointer';
+ function showTip(){tb.textContent='';var t=tips[ti],a=mkEl('div','',t[0]),b=mkEl('div','',t[1]),c=mkEl('div','',t[2]);a.style.fontSize='2.2rem';b.style.cssText='font-weight:800;font-size:1.25rem';c.style.cssText='opacity:.85;font-size:.92rem;margin-top:4px';tb.appendChild(a);tb.appendChild(b);tb.appendChild(c);tb.style.animation='none';void tb.offsetWidth;tb.style.animation='rise .6s ease both';Array.prototype.forEach.call(dots.children,function(d,k){d.style.opacity=k===ti?1:.35})}
+ function done(){S('hsc_intro',td);clearInterval(iv);clearTimeout(t1);ov.remove()}
+ function stage2(){clearInterval(iv);[tb,dots,sub].forEach(function(e){e.remove()});var q=mkEl('div','','Choose your level');q.style.cssText='font-size:1.3rem;font-weight:800;position:relative;margin-top:10px';ov.appendChild(q);
+  [['HSC','Class 11–12 · Science, Humanities, Commerce'],['SSC','Class 9–10 · Science, Humanities, Business']].forEach(function(o){var b=mkEl('button','go'),a=mkEl('div','',o[0]),s2=mkEl('div','',o[1]);b.style.cssText='max-width:300px;position:relative;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.55);padding:14px';a.style.cssText='font-size:1.4rem;font-weight:800';s2.style.cssText='font-size:.82rem;opacity:.85;font-weight:400';b.appendChild(a);b.appendChild(s2);b.onclick=function(){setLevel(o[0]);done();goTab('study')};ov.appendChild(b)})}
+ var iv=null,t1=setTimeout(function(){showTip();iv=setInterval(function(){ti++;if(ti>=tips.length){stage2();return}showTip()},2800)},2300);
+ sk.onclick=done;[lg,nm,sub,tb,dots,sk].forEach(function(e){ov.appendChild(e)});document.body.appendChild(ov)}
+setLevel(S('hsc_lvlsel')==='SSC'?'SSC':'HSC');
+/* ===== v11: simple 5-second intro ===== */
+function intro(){if($('intro'))return;var ov=mkEl('div'),lgo=logo(96),lp=lgo.querySelector('path'),nm=mkEl('div'),tg=mkEl('div','','Focus · Recall · Succeed'),bar=mkEl('i'),line=mkEl('div');
+ ov.id='intro';ov.style.cssText='position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;background:linear-gradient(160deg,#17344B,#2c5a78 60%,#5B8F91);transition:opacity .6s';
+ lp.style.strokeDasharray='100';lp.style.strokeDashoffset='100';lp.style.animation='draw 1.2s ease forwards .2s';
+ nm.style.cssText='font-size:2.1rem;font-weight:800;letter-spacing:.05em';'Epistrofia'.split('').forEach(function(ch,i){var s=mkEl('span','',ch);s.style.cssText='display:inline-block;opacity:0;animation:rise .5s ease forwards '+(1.1+i*.06)+'s';nm.appendChild(s)});
+ tg.style.cssText='opacity:0;font-size:.95rem;letter-spacing:.12em;animation:rise .5s ease forwards 2.1s';
+ line.style.cssText='position:absolute;left:24px;right:24px;bottom:calc(32px + env(safe-area-inset-bottom,0px));height:3px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden';bar.style.cssText='display:block;height:100%;width:0;background:#fff;transition:width 4s linear';line.appendChild(bar);
+ [lgo,nm,tg,line].forEach(function(e){ov.appendChild(e)});document.body.appendChild(ov);
+ requestAnimationFrame(function(){requestAnimationFrame(function(){bar.style.width='100%'})});
+ var t1=setTimeout(function(){ov.style.opacity='0'},3400),t2=setTimeout(function(){ov.remove()},4000);
+ ov.onclick=function(){clearTimeout(t1);clearTimeout(t2);ov.style.opacity='0';setTimeout(function(){ov.remove()},300)}}
+pdraw();stats();lvl();
+</script>
+</body>
+</html>
